@@ -6,7 +6,7 @@ COMPOSE_FILE="$SCRIPT_DIR/docker-compose.yml"
 ENV_FILE="$SCRIPT_DIR/.env"
 ENV_EXAMPLE="$SCRIPT_DIR/.env.example"
 
-SERVICES=(postgres redis langfuse portainer)
+SERVICES=(postgres redis langfuse redisinsight pgadmin portainer)
 
 # ── 색상 ──────────────────────────────────────────────
 RED='\033[0;31m'
@@ -56,6 +56,7 @@ check_env() {
   [[ -z "${POSTGRES_PASSWORD:-}" ]] && missing+=(POSTGRES_PASSWORD)
   [[ -z "${NEXTAUTH_SECRET:-}" ]]   && missing+=(NEXTAUTH_SECRET)
   [[ -z "${SALT:-}" ]]              && missing+=(SALT)
+  [[ -z "${PGADMIN_PASSWORD:-}" ]]  && missing+=(PGADMIN_PASSWORD)
 
   if [[ ${#missing[@]} -gt 0 ]]; then
     error ".env에 다음 필수 변수가 비어 있습니다: ${missing[*]}"
@@ -70,7 +71,16 @@ cmd_status() {
   printf "%-12s %-20s %-10s %s\n" "서비스" "컨테이너" "상태" "포트"
   echo "─────────────────────────────────────────────"
 
-  declare -A PORTS=([postgres]="5432" [redis]="6379" [langfuse]="3000" [portainer]="9000")
+  get_port() {
+    case "$1" in
+      postgres)  echo "5432" ;;
+      redis)     echo "6379" ;;
+      langfuse)     echo "3000" ;;
+      redisinsight) echo "5540" ;;
+      pgadmin)      echo "5050" ;;
+      portainer) echo "9000" ;;
+    esac
+  }
 
   for svc in "${SERVICES[@]}"; do
     local container="infra-${svc}"
@@ -92,7 +102,7 @@ cmd_status() {
       display_state="${RED}${state}${RESET}"
     fi
 
-    printf "%-12s %-20s %-20b %s\n" "$svc" "$container" "$display_state" "${PORTS[$svc]}"
+    printf "%-12s %-20s %-20b %s\n" "$svc" "$container" "$display_state" "$(get_port "$svc")"
   done
   echo ""
 }
@@ -103,22 +113,24 @@ cmd_start() {
   check_env
 
   info "서비스를 백그라운드로 시작합니다..."
-  docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d --progress quiet
+  docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d
 
   cmd_status
 
   echo -e "${BOLD}접속 정보${RESET}"
-  echo "  PostgreSQL : localhost:5432"
-  echo "  Redis      : localhost:6379"
-  echo "  Langfuse   : http://localhost:3000"
-  echo "  Portainer  : http://localhost:9000"
+  echo "  PostgreSQL    : localhost:5432"
+  echo "  Redis         : localhost:6379"
+  echo "  Langfuse      : http://localhost:3000"
+  echo "  RedisInsight  : http://localhost:5540"
+  echo "  pgAdmin       : http://localhost:5050"
+  echo "  Portainer     : http://localhost:9000"
 }
 
 # ── stop ───────────────────────────────────────────────
 cmd_stop() {
   check_prerequisites
   info "서비스를 중지합니다..."
-  docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" down --progress quiet
+  docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" down
   success "모든 서비스가 중지되었습니다."
 }
 
@@ -150,7 +162,7 @@ usage() {
   echo "  status          서비스 상태 확인"
   echo "  logs [서비스]   로그 스트리밍 (서비스 생략 시 전체)"
   echo ""
-  echo "서비스명: postgres | redis | langfuse"
+  echo "서비스명: postgres | redis | langfuse | redisinsight | pgadmin"
 }
 
 # ── 진입점 ─────────────────────────────────────────────

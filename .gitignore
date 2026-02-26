@@ -1,1 +1,11 @@
+# 환경변수 (민감 정보)
 .env
+
+# 로컬 오버라이드
+docker-compose.override.yml
+
+# macOS
+.DS_Store
+
+# 로그
+*.log

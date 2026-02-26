@@ -13,6 +13,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | PostgreSQL 16 | infra-postgres | 5432 |
 | Redis 7 (alpine) | infra-redis | 6379 |
 | Langfuse V2 | infra-langfuse | 3000 |
+| RedisInsight | infra-redisinsight | 5540 |
+| pgAdmin 4 | infra-pgadmin | 5050 |
 | Portainer CE | infra-portainer | 9000 |
 
 ## 주요 명령어
@@ -33,8 +35,9 @@ docker compose restart langfuse  # 특정 서비스 재시작
 - `POSTGRES_PASSWORD` — PostgreSQL 비밀번호
 - `NEXTAUTH_SECRET` — Langfuse NextAuth 시크릿 (base64)
 - `SALT` — Langfuse 비밀번호 해싱용 salt (base64)
+- `PGADMIN_PASSWORD` — pgAdmin 관리자 비밀번호
 
-선택적 오버라이드: `POSTGRES_USER` (기본값: `postgres`), `POSTGRES_DB` (기본값: `postgres`)
+선택적 오버라이드: `POSTGRES_USER` (기본값: `postgres`), `POSTGRES_DB` (기본값: `postgres`), `PGADMIN_EMAIL` (기본값: `admin@local.dev`)
 
 ## Portainer 초기 설정
 
@@ -44,5 +47,7 @@ docker compose restart langfuse  # 특정 서비스 재시작
 
 - Langfuse는 `langfuse` DB를 별도로 사용하며, 시작 시 자동으로 마이그레이션을 수행합니다. postgres와 redis의 healthcheck가 통과된 후에만 시작됩니다 (`depends_on` + `condition: service_healthy`).
 - Redis는 AOF 영속성 모드로 동작합니다 (`--appendonly yes`).
-- 볼륨(`postgres_data`, `redis_data`, `portainer_data`)은 named volume으로 컨테이너 재생성 시에도 데이터가 유지됩니다.
+- RedisInsight는 redis의 healthcheck가 통과된 후에만 시작됩니다 (`depends_on` + `condition: service_healthy`).
+- pgAdmin은 postgres의 healthcheck가 통과된 후에만 시작됩니다 (`depends_on` + `condition: service_healthy`).
+- 볼륨(`postgres_data`, `redis_data`, `redisinsight_data`, `pgadmin_data`, `portainer_data`)은 named volume으로 컨테이너 재생성 시에도 데이터가 유지됩니다.
 - Portainer는 `/var/run/docker.sock`을 마운트해 로컬 Docker 데몬에 직접 접근합니다.

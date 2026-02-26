@@ -50,6 +50,33 @@ services:
       SALT: ${SALT}
       REDIS_CONNECTION_STRING: redis://redis:6379
 
+  redisinsight:
+    image: redis/redisinsight:latest
+    container_name: infra-redisinsight
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "5540:5540"
+    volumes:
+      - redisinsight_data:/data
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: infra-pgadmin
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@local.dev}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
   portainer:
     image: portainer/portainer-ce:latest
     container_name: infra-portainer
@@ -63,4 +90,6 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  redisinsight_data:
+  pgadmin_data:
   portainer_data:
