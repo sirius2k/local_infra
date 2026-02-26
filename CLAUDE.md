@@ -13,6 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | PostgreSQL 16 | infra-postgres | 5432 |
 | Redis 7 (alpine) | infra-redis | 6379 |
 | Langfuse V2 | infra-langfuse | 3000 |
+| Portainer CE | infra-portainer | 9000 |
 
 ## 주요 명령어
 
@@ -35,8 +36,13 @@ docker compose restart langfuse  # 특정 서비스 재시작
 
 선택적 오버라이드: `POSTGRES_USER` (기본값: `postgres`), `POSTGRES_DB` (기본값: `postgres`)
 
+## Portainer 초기 설정
+
+최초 접속(`http://localhost:9000`) 시 관리자 계정을 생성해야 합니다. 이후 **"Get Started"** → **local** 환경을 선택하면 로컬 Docker 전체를 관리할 수 있습니다.
+
 ## 아키텍처 특이사항
 
 - Langfuse는 `langfuse` DB를 별도로 사용하며, 시작 시 자동으로 마이그레이션을 수행합니다. postgres와 redis의 healthcheck가 통과된 후에만 시작됩니다 (`depends_on` + `condition: service_healthy`).
 - Redis는 AOF 영속성 모드로 동작합니다 (`--appendonly yes`).
-- 볼륨(`postgres_data`, `redis_data`)은 named volume으로 컨테이너 재생성 시에도 데이터가 유지됩니다.
+- 볼륨(`postgres_data`, `redis_data`, `portainer_data`)은 named volume으로 컨테이너 재생성 시에도 데이터가 유지됩니다.
+- Portainer는 `/var/run/docker.sock`을 마운트해 로컬 Docker 데몬에 직접 접근합니다.

@@ -6,7 +6,7 @@ COMPOSE_FILE="$SCRIPT_DIR/docker-compose.yml"
 ENV_FILE="$SCRIPT_DIR/.env"
 ENV_EXAMPLE="$SCRIPT_DIR/.env.example"
 
-SERVICES=(postgres redis langfuse)
+SERVICES=(postgres redis langfuse portainer)
 
 # ── 색상 ──────────────────────────────────────────────
 RED='\033[0;31m'
@@ -70,7 +70,7 @@ cmd_status() {
   printf "%-12s %-20s %-10s %s\n" "서비스" "컨테이너" "상태" "포트"
   echo "─────────────────────────────────────────────"
 
-  declare -A PORTS=([postgres]="5432" [redis]="6379" [langfuse]="3000")
+  declare -A PORTS=([postgres]="5432" [redis]="6379" [langfuse]="3000" [portainer]="9000")
 
   for svc in "${SERVICES[@]}"; do
     local container="infra-${svc}"
@@ -103,7 +103,7 @@ cmd_start() {
   check_env
 
   info "서비스를 백그라운드로 시작합니다..."
-  docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d
+  docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d --progress quiet
 
   cmd_status
 
@@ -111,13 +111,14 @@ cmd_start() {
   echo "  PostgreSQL : localhost:5432"
   echo "  Redis      : localhost:6379"
   echo "  Langfuse   : http://localhost:3000"
+  echo "  Portainer  : http://localhost:9000"
 }
 
 # ── stop ───────────────────────────────────────────────
 cmd_stop() {
   check_prerequisites
   info "서비스를 중지합니다..."
-  docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" down
+  docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" down --progress quiet
   success "모든 서비스가 중지되었습니다."
 }
 
